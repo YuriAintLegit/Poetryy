@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cherry Blossom Love</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Dancing+Script:wght@400;700&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            overflow: hidden;
+            height: 100vh;
+            font-family: 'Playfair Display', serif;
+            color: #ffe4e1;
+        }
+        .background {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: url('gif.gif') center/cover no-repeat;
+            background-size: cover;
+            z-index: -3;
+            filter: brightness(0.55) contrast(1.1) saturate(0.9);
+        }
+        .overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(10, 5, 25, 0.45);
+            z-index: -2;
+        }
+        .petals {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            overflow: hidden;
+        }
+        .petal {
+            position: absolute;
+            width: 7px; height: 7px;
+            background: #ff8fb3;
+            border-radius: 50% 30% 70% 40%;
+            opacity: 0.85;
+            animation: sakuraDrift linear infinite;
+            box-shadow: 0 0 4px #ff69b4;
+        }
+        @keyframes sakuraDrift {
+            0% { transform: translateY(-10vh) rotate(0deg) translateX(0); }
+            100% { transform: translateY(110vh) rotate(520deg) translateX(var(--sway)); }
+        }
+        .container {
+            position: relative; z-index: 1;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            text-align: center;
+        }
+        .title {
+            font-family: 'Dancing Script', cursive;
+            font-size: 4.5rem;
+            margin-bottom: 1.6rem;
+            text-shadow: 0 0 25px #ff69b4, 0 0 55px #c71585;
+            animation: glow 4s ease-in-out infinite alternate;
+        }
+        @keyframes glow {
+            from { text-shadow: 0 0 20px #ff69b4, 0 0 45px #c71585; }
+            to { text-shadow: 0 0 35px #ff1493, 0 0 75px #db2777; }
+        }
+        .poem {
+            max-width: 680px;
+            font-size: 1.4rem;
+            line-height: 1.95;
+            margin: 0 auto 3rem;
+            text-shadow: 0 3px 20px rgba(0,0,0,0.85);
+        }
+        .author {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.1rem;
+            opacity: 0.9;
+        }
+        .vignette {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            box-shadow: inset 0 0 180px rgba(0,0,0,0.5);
+            pointer-events: none;
+            z-index: 3;
+        }
+
+        /* Music Control */
+        .music-control {
+            position: fixed;
+            bottom: 25px; right: 25px;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(20,10,40,0.8);
+            padding: 8px 14px;
+            border-radius: 50px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,105,180,0.3);
+        }
+        .music-btn {
+            background: none; border: none;
+            color: #ff69b4;
+            font-size: 1.4rem;
+            cursor: pointer;
+            width: 38px; height: 38px;
+        }
+        .volume-slider {
+            width: 90px;
+            accent-color: #ff69b4;
+        }
+    </style>
+</head>
+<body>
+    <div class="background"></div>
+    <div class="overlay"></div>
+    <div class="petals" id="petals"></div>
+    
+    <div class="container">
+        <h1 class="title">Eternal Bloom</h1>
+        <div class="poem">
+            <p>In the hush of falling petals, soft as whispered vows,</p>
+            <p>Your love unfurls within my soul like cherry blossoms now.</p>
+            <p>Against the velvet night we dance, two hearts in quiet fire,</p>
+            <p>Each moment stolen, sweet and bright, a spark that never tires.</p>
+            <p>Though seasons turn and petals fade, our roots remain entwined,</p>
+            <p>In every star that watches us, your love I always find.</p>
+        </div>
+        <div class="author">— Buen Jed Vhiel S.</div>
+    </div>
+    <div class="vignette"></div>
+
+    <!-- Background Music -->
+    <audio id="bgMusic" loop>
+        <source src="La%20Le%C3%A7on%20Particuli%C3%A8re%20__%20%23peakyblinders%20-%20RustyAE.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Music Player -->
+    <div class="music-control">
+        <button id="playBtn" class="music-btn">▶</button>
+        <input type="range" id="volumeSlider" class="volume-slider" min="0" max="1" step="0.01" value="0.35">
+    </div>
+
+    <script>
+        // Petals
+        function createPetal() {
+            const petal = document.createElement('div');
+            petal.classList.add('petal');
+            petal.style.left = Math.random() * 100 + 'vw';
+            const size = Math.random() * 5 + 5;
+            petal.style.width = size + 'px';
+            petal.style.height = size + 'px';
+            petal.style.animationDuration = (Math.random() * 14 + 11) + 's';
+            petal.style.animationDelay = (Math.random() * -22) + 's';
+            petal.style.setProperty('--sway', (Math.random() * 80 - 35) + 'px');
+            petal.style.transform = `rotate(${Math.random()*180}deg)`;
+            document.getElementById('petals').appendChild(petal);
+            setTimeout(() => petal.remove(), 30000);
+        }
+
+        function initPetals() {
+            setInterval(() => { for(let i=0; i<3; i++) createPetal(); }, 280);
+            for(let i=0; i<55; i++) setTimeout(createPetal, i*35);
+        }
+
+        // Music
+        const music = document.getElementById('bgMusic');
+        const playBtn = document.getElementById('playBtn');
+        const volumeSlider = document.getElementById('volumeSlider');
+
+        function togglePlay() {
+            if (music.paused) {
+                music.play().then(() => playBtn.textContent = '❚❚').catch(() => {});
+            } else {
+                music.pause();
+                playBtn.textContent = '▶';
+            }
+        }
+
+        volumeSlider.addEventListener('input', () => music.volume = parseFloat(volumeSlider.value));
+
+        playBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            togglePlay();
+        });
+
+        // Autoplay with better mobile support
+        function startMusic() {
+            music.volume = 0.35;
+            volumeSlider.value = 0.35;
+            music.play().then(() => playBtn.textContent = '❚❚').catch(() => {});
+        }
+
+        window.onload = () => {
+            initPetals();
+            setTimeout(startMusic, 800);
+        };
+
+        // Click anywhere to start music (mobile friendly)
+        document.addEventListener('touchstart', startMusic, { once: true });
+        document.addEventListener('click', startMusic, { once: true });
+    </script>
+</body>
+</html>
